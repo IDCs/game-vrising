@@ -23,6 +23,57 @@
                 Contains information about what certain plugins were not loaded.
             </summary>
         </member>
+        <member name="E:BepInEx.Bootstrap.BaseChainloader`1.PluginLoaded">
+            <summary>
+                Occurs after a plugin is loaded.
+            </summary>
+        </member>
+        <member name="E:BepInEx.Bootstrap.BaseChainloader`1.Finished">
+            <summary>
+                Occurs after all plugins are loaded.
+            </summary>
+        </member>
+        <member name="M:BepInEx.Bootstrap.BaseChainloader`1.DiscoverPluginsFrom(System.String,System.String)">
+            <summary>
+            Discovers all plugins in the plugin directory without loading them.
+            </summary>
+            <remarks>
+            This is useful for discovering BepInEx plugin metadata.
+            </remarks>
+            <param name="path">Path from which to search the plugins.</param>
+            <param name="cacheName">Cache name to use. If null, results are not cached.</param>
+            <returns>List of discovered plugins and their metadata.</returns>
+        </member>
+        <member name="M:BepInEx.Bootstrap.BaseChainloader`1.DiscoverPlugins">
+            <summary>
+            Discovers plugins to load.
+            </summary>
+            <returns>List of plugins to be loaded.</returns>
+        </member>
+        <member name="M:BepInEx.Bootstrap.BaseChainloader`1.ModifyLoadOrder(System.Collections.Generic.IList{BepInEx.PluginInfo})">
+            <summary>
+            Preprocess the plugins and modify the load order.
+            </summary>
+            <remarks>Some plugins may be skipped if they cannot be loaded (wrong metadata, etc).</remarks>
+            <param name="plugins">Plugins to process.</param>
+            <returns>List of plugins to load in the correct load order.</returns>
+        </member>
+        <member name="M:BepInEx.Bootstrap.BaseChainloader`1.Execute">
+            <summary>
+            Run the chainloader and load all plugins from the plugins folder.
+            </summary>
+        </member>
+        <member name="M:BepInEx.Bootstrap.BaseChainloader`1.LoadPlugins(System.String[])">
+            <summary>
+            Detects and loads all plugins in the specified directories.
+            </summary>
+            <remarks>
+            It is better to collect all paths at once and use a single call to LoadPlugins than multiple calls.
+            This allows to run proper dependency resolving and to load all plugins in one go.
+            </remarks>
+            <param name="pluginsPaths">Directories to search the plugins from.</param>
+            <returns>List of loaded plugin infos.</returns>
+        </member>
         <member name="T:BepInEx.Bootstrap.ICacheable">
             <summary>
                 A cacheable metadata item. Can be used with <see cref="M:BepInEx.Bootstrap.TypeLoader.LoadAssemblyCache``1(System.String)" /> and
@@ -456,7 +507,7 @@
                 <para>Creates a new array when the property is accessed. Thread-safe.</para>
             </summary>
         </member>
-        <member name="P:BepInEx.Configuration.ConfigFile.System#Collections#Generic#IDictionary{BepInEx#Configuration#ConfigDefinition,BepInEx#Configuration#ConfigEntryBase}#Values">
+        <member name="P:BepInEx.Configuration.ConfigFile.Values">
             <summary>
                 Returns the ConfigEntryBase values that the ConfigFile contains.
                 <para>Creates a new array when the property is accessed. Thread-safe.</para>
@@ -1207,6 +1258,14 @@
             <param name="sourceName">Name of the log source to create.</param>
             <returns>An instance of <see cref="T:BepInEx.Logging.ManualLogSource" /> that allows to write logs.</returns>
         </member>
+        <member name="T:BepInEx.Logging.Logger.ThreadSafeCollection`1">
+            <summary>
+            Simple thread safe list that prioritizes read speed over write speed.
+            Read is the same as a normal list, while write locks and allocates a copy of the list.
+            Logger lists are rarely updated so this tradeoff should be fine.
+            </summary>
+            <inheritdoc />
+        </member>
         <member name="T:BepInEx.Logging.LogLevel">
             <summary>
                 The level, or severity of a log entry.
@@ -1427,9 +1486,19 @@
                 Paths used by BepInEx
             </summary>
         </member>
+        <member name="P:BepInEx.Paths.BepInExVersion">
+            <summary>
+               BepInEx version.
+            </summary>
+        </member>
         <member name="P:BepInEx.Paths.ManagedPath">
             <summary>
-                The path to the Managed folder of the currently running Unity game.
+                The path to the Managed folder that contains the main managed assemblies.
+            </summary>
+        </member>
+        <member name="P:BepInEx.Paths.GameDataPath">
+            <summary>
+                The path to the game data folder of the currently running Unity game.
             </summary>
         </member>
         <member name="P:BepInEx.Paths.BepInExAssemblyDirectory">
@@ -1621,12 +1690,26 @@
             <param name="stream">Stream to hash</param>
             <returns>MD5 hash as a hex string</returns>
         </member>
+        <member name="M:BepInEx.Utility.HashStrings(System.String[])">
+            <summary>
+            Hash a list of strings using MD5
+            </summary>
+            <param name="strings">Strings to hash</param>
+            <returns>MD5 of the strings</returns>
+        </member>
         <member name="M:BepInEx.Utility.ByteArrayToString(System.Byte[])">
             <summary>
                 Convert the given array to a hex string.
             </summary>
             <param name="data">Bytes to convert.</param>
             <returns>Bytes reinterpreted as a hex number.</returns>
+        </member>
+        <member name="M:BepInEx.Utility.GetCommandLineArgValue(System.String)">
+            <summary>
+            Get a value of a command line argument
+            </summary>
+            <param name="arg">Argument name</param>
+            <returns>Next argument after the given argument name. If not found, returns null.</returns>
         </member>
         <member name="M:BepInEx.Utility.TryParseAssemblyName(System.String,System.Reflection.AssemblyName@)">
             <summary>
@@ -1649,13 +1732,6 @@
             <param name="directories">Directories to search from.</param>
             <param name="pattern">File pattern to search.</param>
             <returns>Collection of all files in the directories.</returns>
-        </member>
-        <member name="T:BepInEx.Shared.BuildInfoAttribute">
-            <summary>
-                This class is appended to AssemblyInfo.cs when BepInEx is built via a CI pipeline.
-                It is mainly intended to signify that the current build is not a release build and is special, like for instance a
-                bleeding edge build.
-            </summary>
         </member>
         <member name="T:UnityInjector.ConsoleUtil.SafeConsole">
             <summary>

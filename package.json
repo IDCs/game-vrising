@@ -1,7 +1,7 @@
 {
   "name": "game-vrising",
-  "version": "0.0.1",
-  "description": "Vortex game extension for V Rising",
+  "version": "0.0.2",
+  "description": "Vortex game extension for V Rising - fork compatible as of 30-12-2025",
   "main": "./dist/index.js",
   "scripts": {
     "webpack": "node ./node_modules/webpack/bin/webpack --config webpack.config.js --display-error-details --progress --profile --color",
@@ -9,7 +9,7 @@
     "todebug": "copyfiles ./dist/** %appdata%/vortex_devel/plugins/",
     "torelease": "copyfiles ./dist/** %appdata%/vortex/plugins/"
   },
-  "author": "Nagev",
+  "author": "shadowThatFax (original by Nagev)",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^12.12.35",
